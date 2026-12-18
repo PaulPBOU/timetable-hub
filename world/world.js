@@ -24,7 +24,6 @@
     const icon = name => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + icons[name] + '"/></svg>';
     document.querySelectorAll('[data-icon]').forEach(el => el.innerHTML = icon(el.dataset.icon));
     document.querySelectorAll('[data-close]').forEach(el => el.onclick = () => el.closest('dialog').close());
-    $('swallows').innerHTML = '<svg viewBox="0 0 54 24"><path d="M0 2Q17 2 30 13Q35 2 51 0Q40 6 36 14L43 14Q37 21 29 18L17 23L23 18L12 18L23 15Q18 8 0 2"/></svg>'.repeat(3);
 
     function element(tag, className, text) {
         const node = document.createElement(tag);
@@ -142,6 +141,10 @@
         return ring;
     }
     function render(launched, gain=0) {
+        // The layout uses the same stable insertion order to break ties.
+        const highest = Math.max(0,...pilots.map(p => p.points));
+        const first = pilots.find(p => p.points === highest);
+        const tied = pilots.filter(p => p.points === highest).length > 1;
         $('count').textContent = demo ? 'Demo' : pilots.length;
         $('empty').hidden = !!pilots.length;
         $('create').hidden = !pilots.length || pilots.length >= limit;
@@ -162,12 +165,19 @@
             }
             node.classList.toggle('arriving',launched===p.id);
             node.classList.toggle('starred',selected===p.id);
-            node.setAttribute('aria-label',p.name+', '+p.points+' points. Open pilot');
+            const topScore = highest > 0 && p.points === highest;
+            node.classList.toggle('leader',topScore && p === first);
+            node.classList.toggle('joint',topScore && p !== first);
+            const place = topScore ? (tied ? 'Joint first place. ' : 'First place. ') : '';
+            node.setAttribute('aria-label',place+p.name+', '+p.points+' points. Open pilot');
             const appearance = JSON.stringify(p);
             if (node.dataset.appearance !== appearance) {
                 node.dataset.appearance = appearance;
                 node.replaceChildren(Balloons.rig(p));
             }
+            const crown = node.querySelector('.crown');
+            if (topScore && !crown) node.querySelector('.tag').append($('crown').content.cloneNode(true));
+            if (!topScore) crown?.remove();
             node.querySelector('.sparkles')?.remove();
             if (selected===p.id) {
                 node.firstChild.append(stars());

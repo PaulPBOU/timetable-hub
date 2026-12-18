@@ -38,9 +38,43 @@ h3,label{font-size:1rem;font-weight:950}
 @media(hover:hover){button:not(:disabled):hover{filter:brightness(1.08)}.soft:hover,.close:hover{background:#d0eaff}.flight:hover .tag{border-color:#ffd839}}
 /* The scenery and HUD never intercept taps meant for a pilot. */
 #world,.scenery{position:absolute;inset:0;overflow:hidden;isolation:isolate}
-.scenery{z-index:-1;pointer-events:none;background:center/100% 100% no-repeat url(art/landscape.webp)}
-.shine{position:absolute;inset:0;background:radial-gradient(circle at 0 16%,#fffcdc9c,transparent 21%);animation:pulse 9s ease-in-out infinite alternate}
-@keyframes pulse{from{opacity:.06}to{opacity:.68}}
+.scenery{z-index:-1;pointer-events:none;background:center/100% 100% no-repeat url(art/landscape.webp);--night:0;--sunset:0}
+.nightscape,.twilight,.clouds,#wildlife,#stars,#wanderers{position:absolute;inset:0;overflow:hidden}
+.nightscape{background:url(art/midnight.webp) no-repeat;background-size:inherit;background-position:inherit;opacity:var(--night)}
+#terrain{position:absolute;inset:0}
+#terrain canvas{position:absolute;filter:blur(.05vmin)}
+html.still #terrain{display:none}
+.twilight{opacity:var(--sunset);background:linear-gradient(180deg,#36145f4f,#fd719857 40%,#ffb642ad 71%,#f963532e 90%,transparent)}
+#stars{opacity:var(--night)}
+#stars i{position:absolute;width:var(--size);height:var(--size);border-radius:50%;background:#edf8ff;box-shadow:0 0 5px #ade8ff}
+#stars .bright{animation:starlight 4.5s ease-in-out infinite alternate}
+#stars .bright:before,#stars .bright:after{content:'';position:absolute;inset:-150% 31%;background:linear-gradient(transparent,#f2fcffc2,transparent)}
+#stars .bright:after{transform:rotate(90deg)}
+@keyframes starlight{from{opacity:.24}to{opacity:1}}
+#sun,#moon{
+    position:absolute;transform:translate(-50%,-50%);aspect-ratio:1;border-radius:50%;
+    width:clamp(42px,8.6vmin,115px);transition:left 1.05s linear,top 1.05s linear;
+}
+#sun{
+    background:radial-gradient(circle at 44% 41%,#fffefa 15%,#fffde2 58%,#fff19d 74%);
+    box-shadow:0 0 1vmin .45vmin #fffbd6,0 0 3vmin 1.5vmin #ffed95c2,0 0 9vmin 4vmin #ffe9b27a,0 0 22vmin 6vmin #ffebbf75
+}
+#sun:before,#sun:after{content:'';position:absolute;inset:-320%;border-radius:50%;mask-image:radial-gradient(#000 10%,transparent 65%)}
+#sun:before{
+    background:repeating-conic-gradient(from 9deg,#fff9b87a 1deg,transparent 4deg 15deg,#fff7c156 16deg,transparent 21deg 30deg);
+    animation:sunlight 120s linear infinite
+}
+#sun:after{background:radial-gradient(#fffacd90 14%,#fff4bd23 46%,transparent 65%)}
+@keyframes sunlight{to{transform:rotate(360deg)}}
+#moon{
+    background:radial-gradient(circle at 27% 37%,#b0bec464 0 8%,transparent 9%),
+        radial-gradient(circle at 44% 63%,#acc6da52 0 11%,transparent 12%),
+        radial-gradient(circle at 59% 79%,#93b0c944 0 4%,transparent 5%),
+        radial-gradient(circle at 76% 30%,#9ebabb46 0 6%,transparent 7%),
+        radial-gradient(circle at 36% 35%,#fffef6 0%,#fffdeb 41%,#c5e4ff 68%,#bddfff 100%);
+    box-shadow:inset 0 0 .25vmin .22vmin #ffffffc9,0 0 .8vmin .33vmin #dbf6ff91,0 0 8vmin 2vmin #91caff61,0 0 15vmin 4vmin #819cff52
+}
+.clouds{opacity:calc(1 - var(--night)*.47);filter:brightness(calc(1 - var(--night)*.55)) hue-rotate(calc(var(--night)*207deg))}
 .cloud{
     position:absolute;left:0;aspect-ratio:3/1;background:url(art/clouds.webp) no-repeat;background-size:100% 300%;
     animation:wind 163s linear infinite;opacity:.62
@@ -49,15 +83,37 @@ h3,label{font-size:1rem;font-weight:950}
 .cloud.distant{top:52%;width:32vw;background-position:0 0;animation-delay:-129s;opacity:.45}
 .cloud.near{top:68%;width:39vw;background-position:0 100%;animation-duration:142s;animation-delay:-66s;opacity:.4}
 @keyframes wind{from{transform:translateX(-103%)}to{transform:translateX(102vw)}}
-#swallows{position:absolute;left:-16vw;top:35%;width:12vw;height:5vw;animation:flight 68s -15s linear infinite}
-#swallows svg{width:3vw;height:1.4vw;position:absolute;overflow:visible;fill:#154474}
-#swallows svg:nth-child(2){left:47%;top:38%;width:2.4vw}
-#swallows svg:nth-child(3){left:18%;top:75%;width:2vw}
-#swallows path{transform-origin:50% 65%;animation:wing .69s ease-in-out infinite alternate}
-@keyframes wing{to{transform:scaleY(-.4)}}
-@keyframes flight{0%{transform:translate(0,7vh)}45%{transform:translate(67vw,-14vh)}90%,100%{transform:translate(124vw,5vh)}}
-h1{position:absolute;left:.4vw;top:.5vh;width:clamp(160px,20vw,420px);pointer-events:none}
-h1 img{display:block;width:100%;filter:drop-shadow(0 3px 4px #08428230)}
+#wildlife{width:100%;height:100%;pointer-events:none}
+#wanderers i{position:absolute;display:block;pointer-events:none}
+.meteor{
+    width:13vmin;height:2px;transform-origin:right;background:linear-gradient(to right,transparent,#d1f8ff);
+    border-radius:100%;animation:streak 1.75s ease-out both
+}
+.meteor:after{content:'';position:absolute;right:0;top:-1px;width:5px;height:5px;background:white;border-radius:50%;box-shadow:0 0 6px 2px #98ecff}
+@keyframes streak{
+    from{opacity:0;transform:rotate(153deg) translateX(0) scaleX(.05)}
+    18%{opacity:1}to{opacity:0;transform:rotate(153deg) translateX(42vmin) scaleX(1.3)}
+}
+.firefly,.seed{animation:waft var(--duration) ease-in-out both}
+.firefly{
+    width:clamp(3px,.55vmin,7px);aspect-ratio:1;background:#fffcc1;border-radius:50%;
+    box-shadow:0 0 5px 2px #ffdb5e,0 0 14px 6px #ffb32266
+}
+.seed{
+    width:clamp(9px,1.5vmin,18px);aspect-ratio:1;border-radius:50% 0 58% 35%;
+    background:linear-gradient(45deg,#ffd7aa,#fffcef 46%,#feb490 53%,#ffebe4);
+    box-shadow:0 0 4px #fff6
+}
+@keyframes waft{
+    0%{opacity:0;transform:translate(0,0) rotate(-25deg)}
+    25%{opacity:.86;transform:translate(calc(var(--dx)*.32),-6vh) rotate(105deg)}
+    48%{opacity:.42;transform:translate(calc(var(--dx)*.43),-4vh) rotate(75deg)}
+    74%{opacity:.9;transform:translate(calc(var(--dx)*.78),-10vh) rotate(205deg)}
+    100%{opacity:0;transform:translate(var(--dx),-15vh) rotate(260deg)}
+}
+html.still #wanderers{display:none}
+#skyTime{margin-top:.75em}
+#switchSky{min-height:44px;font-size:.9rem}
 .hud{position:absolute;z-index:2}
 #create{top:var(--gap);right:var(--gap);font-size:1.16em;border-radius:1.3em}
 #roster,.controls{bottom:calc(var(--gap) + 3px)}
@@ -123,6 +179,20 @@ h1 img{display:block;width:100%;filter:drop-shadow(0 3px 4px #08428230)}
 .starred .tag{
     --edge:#ffec84;
     box-shadow:inset 0 0 .16em #ffbb463d,0 0 .1em .07em #ffd343,0 0 .45em .14em #ffba00,0 0 .7em .22em #ffb42d77
+}
+.flight.leader{z-index:1}
+.leader .tag,.joint .tag{
+    --edge:#fff392;border-color:var(--edge);background:linear-gradient(#ffe976,#ffbf23 72%,#ffab19);
+    color:#472309;text-shadow:0 1px #fff79b;
+    box-shadow:inset 0 -2px #dc7b15,0 0 0 2px #9b4c07,0 0 .65em #ffe474
+}
+.leader .tag b,.joint .tag b{color:#502306}
+.leader .tag:after,.joint .tag:after{border-top-color:#ee9a13}
+.crown{position:absolute;bottom:calc(100% - .08em);width:clamp(30px,32cqw,88px);height:auto;left:50%;transform:translateX(-50%);filter:drop-shadow(0 2px 1px #9f480957) drop-shadow(0 0 6px #ffe680)}
+.joint .crown{width:1.45em;bottom:55%;left:3%;transform:translateX(-50%) rotate(-24deg)}
+.leader .lift .style{filter:drop-shadow(0 0 2px #fffca9) drop-shadow(0 0 1.45cqw #ffdd41) drop-shadow(0 0 5cqw #ffcb3e88)}
+@media(max-width:620px){
+    .leader .crown{width:clamp(22px,24cqw,40px);bottom:54%;left:-9%;transform:translateX(-50%) rotate(-23deg)}
 }
 .sparkles{position:absolute;inset:0;filter:drop-shadow(0 0 2px #ffbd18) drop-shadow(0 0 5px #ffb209);pointer-events:none}
 .sparkles i{
@@ -235,7 +305,10 @@ input{accent-color:#126cda}
     .options h2{font-size:1.35em}.options{--control:42px}#studio{width:min(56rem,96vw)}
     .palette{display:flex;align-items:center;gap:1em}.palette h3{font-size:.86em}#colours{flex:1}
 }
-@media(max-aspect-ratio:1/1){.scenery{background-size:auto 100%;background-position:29% center}h1{width:clamp(130px,28vw,260px)}}
+@media(max-aspect-ratio:1/1){
+    .scenery{background-size:auto 100%;background-position:29% center}
+    #terrain{height:100%;aspect-ratio:1672/941;left:29%;right:auto;transform:translateX(-29%)}
+}
 @media(max-width:750px){
     :root{--control:46px;--gap:12px}
     #create{font-size:.95rem;padding:0 .9em}
@@ -264,11 +337,10 @@ input{accent-color:#126cda}
 }
 @media(max-width:555px){
     #sound span{display:none}#sound{width:46px;padding:0}
-    h1{left:0;top:8px;width:36vw}
     #roster{padding:0 .6em}#count{font-size:.75em}
     .tag{font-size:clamp(8.5px,15.2cqw,22px);gap:.3em;padding:0 .35em}
     #sky{left:1vw;right:1vw}
 }
-@media(max-height:475px){.hud{--control:39px;font-size:.82rem}#sky{top:55px;bottom:55px}h1{width:125px}}
+@media(max-height:475px){.hud{--control:39px;font-size:.82rem}#sky{top:55px;bottom:55px}}
 html.still *,html.still *:before,html.still *:after{animation:none!important;transition:none!important}
 html.still .award{display:none}

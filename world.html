@@ -6,7 +6,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
     <meta name="theme-color" content="#0974df">
-    <title>Sky Rally · Classroom</title>
+    <title>Class balloons</title>
     <link rel="preload" as="image" href="world/art/landscape.webp">
     <link rel="preload" as="image" href="world/art/canopies.webp">
     <link rel="preload" as="image" href="world/art/gondolas.webp">
@@ -15,15 +15,41 @@
     <script defer src="world/ambience.js"></script>
     <script defer src="world/balloons.js"></script>
     <script defer src="world/world.js"></script>
+    <script defer src="world/sky.js"></script>
+    <script defer src="world/birds.js"></script>
+    <script defer src="world/windsock.js"></script>
+    <script defer src="world/terrain.js"></script>
 </head>
 <body>
+    <template id="crown">
+        <svg class="crown" viewBox="0 0 96 64" fill="none" aria-hidden="true">
+            <g stroke="#803a0c" stroke-width="3" stroke-linejoin="round">
+                <path fill="#ffbd19" d="M8 18 30 33 48 8 66 33 88 18 79 56H17Z"/>
+                <rect x="15" y="48" width="66" height="12" rx="5" fill="#f49a09"/>
+                <circle cx="8" cy="16" r="6" fill="#ffdb43"/>
+                <circle cx="48" cy="8" r="6" fill="#ffdb43"/>
+                <circle cx="88" cy="16" r="6" fill="#ffdb43"/>
+            </g>
+            <path d="M13 24 30 36 48 14 66 36 83 24 80 37Q48 27 16 37Z" fill="#fff17a"/>
+            <path d="M20 52H76" stroke="#fff486" stroke-width="4" stroke-linecap="round"/>
+            <path d="M48 23 58 35 48 46 38 35Z" fill="#ff4962" stroke="#ae400f" stroke-width="2"/>
+            <path d="M48 25 48 35 41 35Z" fill="#ffcbba"/>
+        </svg>
+    </template>
     <main id="world">
-        <div class="scenery" aria-hidden="true">
-            <div class="shine"></div>
-            <i class="cloud distant"></i><i class="cloud far"></i><i class="cloud near"></i>
-            <div id="swallows"></div>
+        <div class="scenery" id="scenery" aria-hidden="true">
+            <div class="nightscape"></div>
+            <div id="terrain"></div>
+            <div class="twilight"></div>
+            <div id="stars"></div>
+            <div id="sun"></div>
+            <div id="moon"></div>
+            <div class="clouds">
+                <i class="cloud distant"></i><i class="cloud far"></i><i class="cloud near"></i>
+            </div>
+            <canvas id="wildlife"></canvas>
+            <div id="wanderers"></div>
         </div>
-        <h1><img alt="Sky Rally" src="world/art/logo.webp"></h1>
         <button class="gold hud" id="create"><i data-icon="plus"></i>Create balloon</button>
         <section id="sky" aria-label="Class balloons"></section>
         <div id="empty" hidden>
@@ -138,6 +164,10 @@
         </div>
         <label for="volume">Volume</label>
         <input id="volume" type="range" min="0" max="100" value="35">
+        <div class="row" id="skyTime">
+            <span id="skyStatus">Daytime</span>
+            <button class="soft" id="switchSky">Skip to night</button>
+        </div>
         <label class="check"><input id="still" type="checkbox">Reduce motion</label>
         <button class="gold" id="toggleAudio">Play</button>
     </dialog>

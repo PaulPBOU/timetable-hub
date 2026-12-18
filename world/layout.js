@@ -4,52 +4,66 @@ window.skyLayout = function skyLayout(width, height, entries) {
     if (!count) return [];
 
     const aspect = 1.62; // Nameplate, balloon, basket and idle motion.
-    let columns = 1;
-    let size = 0;
+    const leadScale = 1.2;
+    if (count === 1) {
+        const size = Math.min(width, height / aspect) * 0.72;
+        return [{ x: width / 2, y: size * aspect / 2, size }];
+    }
 
-    // Reserve some vertical space to stagger the columns, even at full capacity.
+    // An odd number of lanes puts the leader over one lane, an even
+    // number over two. The wings can rise closer to the leader's height.
+    const wingInset = count <= 5 ? 0.47 : 0.4;
+    const middleInset = leadScale + 0.04;
+    let best;
     for (let lanes = 1; lanes <= count; lanes++) {
-        const rows = Math.ceil(count / lanes);
-        const candidate = Math.min(
-            width / (lanes * 1.15),
-            height / (aspect * (rows + (rows === 1 ? 0.9 : 0.5)))
+        const middle = lanes % 2 ? 1 : 2;
+        const wings = lanes - middle;
+        const sideRows = Math.ceil((count - 1) / lanes);
+        const middleRows = Math.ceil((count - 1 - wings) / lanes);
+        const widthUnits = lanes + (middle === 1 ? leadScale - 1 : 0);
+        const heightUnits = Math.max(
+            middleInset + middleRows + 0.14,
+            wingInset + sideRows + (count <= 5 ? 0.48 : 0.33)
         );
-        if (candidate > size) {
-            columns = lanes;
-            size = candidate;
+        const size = Math.min(width / (widthUnits * 1.1), height / (aspect * heightUnits));
+        if (!best || size > best.size) {
+            best = { lanes, wings, sideRows, middleRows, widthUnits, size };
         }
     }
 
-    const rows = Math.ceil(count / columns);
+    const { lanes, wings, sideRows, middleRows, widthUnits, size } = best;
     const rigHeight = size * aspect;
-    // A single row leaves more of the scenery exposed at both edges.
-    const laneWidth = width / (columns + (rows === 1 ? 1 : 0));
-    const pitch = Math.max(size * 1.05, Math.min(laneWidth, size * 1.85));
-    const step = height / (rows + 0.4);
-    const stagger = height - rigHeight - (rows - 1) * step;
-    const slots = [];
-
-    // Keep the open, asymmetric composition for small groups. Larger groups
-    // repeat a low-discrepancy sequence so neighbouring lanes start far apart.
+    const slots = [{ x: width / 2, y: rigHeight * leadScale / 2, size: size * leadScale }];
+    const pitch = Math.max(size * 1.05, Math.min(width / (widthUnits + 0.5), size * 1.8));
     const offsets = [
-        [], [0.50], [0.82, 0.18], [0.90, 0.08, 0.53],
-        [0.72, 0.08, 0.94, 0.32], [0.96, 0.17, 0.54, 0.03, 0.83]
+        [], [0.5], [0.3, 0.7], count <= 3 ? [0.66, 0.5, 0.92] : [0.18, 0.58, 0.41],
+        [0.06, 0.24, 0.72, 0.33], [0.95, 0.03, 0.48, 0.25, 0.79]
     ];
-    for (let col = 0; col < columns; col++) {
-        const phase = offsets[columns]?.[col] ?? (0.82 + col * 0.618034) % 1;
-        // Spread a partial row across the sky instead of leaving a blank corner.
-        const length = Math.round((col + 1) * count / columns) - Math.round(col * count / columns);
-        const centreX = width / 2 + (col - (columns - 1) / 2) * pitch;
-        const centreY = height / 2 + (phase - 0.5) * stagger;
+    // Distribute a partial row across the wings before using the shorter middle lanes.
+    const rows = Math.floor((count - 1) / lanes);
+    const extra = (count - 1) % lanes;
+    const middle = lanes - wings;
+    for (let col = 0; col < lanes; col++) {
+        const distance = col - (lanes - 1) / 2;
+        const central = Math.abs(distance) < 1;
+        const index = central ? col - wings / 2 : (distance < 0 ? col : col - middle);
+        const group = central ? middle : wings;
+        const extras = central ? Math.max(0, extra - wings) : Math.min(extra, wings);
+        const length = rows + Math.round((index + 1) * extras / group) - Math.round(index * extras / group);
+        if (!length) continue;
+
+        const middlePad = middle === 1 ? (leadScale - 1) * Math.sign(distance) / 2 : 0;
+        const x = width / 2 + (distance + middlePad) * pitch;
+        const inset = (central ? middleInset : wingInset) * rigHeight;
+        const maxRows = central ? middleRows : sideRows;
+        const free = height - inset - maxRows * rigHeight;
+        const step = rigHeight + free * 0.45 / maxRows;
+        const phase = offsets[lanes]?.[col] ?? (0.82 + col * 0.618034) % 1;
+        const stagger = height - inset - rigHeight - (maxRows - 1) * step;
+        const y = inset + rigHeight / 2 + phase * stagger + (maxRows - length) * step / 2;
         for (let row = 0; row < length; row++) {
-            // A fixed drift looks natural and stays put across score updates.
-            // Each craft stays within its lane, and rows never intersect.
-            const drift = rows === 1 ? 0 : Math.sin(col * 4.1 + row * 2.4 + 1.3) * (pitch - size) * 0.36;
-            slots.push({
-                x: centreX + drift,
-                y: centreY + (row - (length - 1) / 2) * step,
-                size
-            });
+            const drift = maxRows === 1 ? 0 : Math.sin(col * 4.1 + row * 2.4 + 1.3) * (pitch - size) * 0.35;
+            slots.push({ x: x + drift, y: y + row * step, size });
         }
     }
 
