@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <style>html:not([data-site-unlocked]) { display: none !important; }</style>
+    <script src="site-access.js"></script>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <meta name="theme-color" content="#0974df">
+    <title>Sky Rally · Classroom</title>
+    <link rel="preload" as="image" href="world/art/landscape.webp">
+    <link rel="preload" as="image" href="world/art/canopies.webp">
+    <link rel="preload" as="image" href="world/art/gondolas.webp">
+    <link rel="stylesheet" href="world/world.css">
+    <script defer src="world/layout.js"></script>
+    <script defer src="world/ambience.js"></script>
+    <script defer src="world/balloons.js"></script>
+    <script defer src="world/world.js"></script>
+</head>
+<body>
+    <main id="world">
+        <div class="scenery" aria-hidden="true">
+            <div class="shine"></div>
+            <i class="cloud distant"></i><i class="cloud far"></i><i class="cloud near"></i>
+            <div id="swallows"></div>
+        </div>
+        <h1><img alt="Sky Rally" src="world/art/logo.webp"></h1>
+        <button class="gold hud" id="create"><i data-icon="plus"></i>Create balloon</button>
+        <section id="sky" aria-label="Class balloons"></section>
+        <div id="empty" hidden>
+            <h2>Ready for takeoff?</h2>
+            <button class="gold" id="firstPilot"><i data-icon="plus"></i>Create your first balloon</button>
+        </div>
+        <button id="roster" class="navy hud"><i data-icon="people"></i>My class <span id="count">Demo</span></button>
+        <div class="controls hud">
+            <div class="audio-bar navy">
+                <button id="sound" aria-label="Play ambience" aria-pressed="false">
+                    <i data-icon="music"></i><span>Ambience</span>
+                </button>
+                <button id="audioOptions" aria-label="Ambience settings" title="Ambience settings"><i data-icon="sliders"></i></button>
+            </div>
+            <button id="fullscreen" class="navy" aria-label="Enter full screen" title="Enter full screen"><i data-icon="expand"></i></button>
+        </div>
+        <div role="status" id="toast" hidden></div>
+    </main>
+
+    <dialog id="studio" aria-labelledby="studioTitle">
+        <div class="designer">
+            <div id="preview">
+                <div id="model" aria-hidden="true"></div>
+                <button class="navy" id="shuffle"><i data-icon="dice"></i>Surprise me</button>
+            </div>
+            <div class="options">
+                <div class="heading">
+                    <h2 id="studioTitle">Create your balloon</h2>
+                    <button class="close" aria-label="Close creator" data-close><i data-icon="close"></i></button>
+                </div>
+                <div class="name-input">
+                    <input id="pilotName" maxlength="16" placeholder="Your first name" aria-label="Pilot name" autocomplete="off" spellcheck="false" autocapitalize="words" enterkeyhint="done">
+                    <button id="keyboard" aria-label="Open on-screen keyboard"><i data-icon="keyboard"></i></button>
+                </div>
+                <div class="tabs" aria-label="Customise">
+                    <button id="pilotTab" aria-pressed="true"><i data-icon="pilot"></i>Pilot</button>
+                    <button id="styleTab" aria-pressed="false"><i data-icon="balloon"></i>Balloon</button>
+                </div>
+                <div class="choices" id="choices" role="group" aria-label="Choose a pilot"></div>
+                <div class="palette">
+                    <h3 id="paintLabel">Scarf colour</h3>
+                    <div id="colours" role="group" aria-labelledby="paintLabel"></div>
+                </div>
+                <div class="launch">
+                    <p class="hint" id="creatorHint"></p>
+                    <button id="launch" class="gold"><i data-icon="up"></i><span>Launch</span></button>
+                </div>
+            </div>
+        </div>
+    </dialog>
+
+    <dialog id="keys" class="panel" aria-labelledby="keyTitle">
+        <div class="heading"><h2 id="keyTitle">Pilot name</h2>
+            <button data-close class="close" aria-label="Close keyboard"><i data-icon="close"></i></button></div>
+        <input id="typed" aria-label="Name on keyboard" maxlength="16" autocomplete="off" inputmode="none">
+        <div id="keypad"></div>
+        <div class="row">
+            <button id="clearTyped" class="soft">Clear</button>
+            <button id="space" class="soft">Space</button>
+            <button id="done" class="gold"><i data-icon="tick"></i>Done</button>
+        </div>
+    </dialog>
+
+    <dialog id="profile" class="panel" aria-labelledby="profileTitle">
+        <div class="heading">
+            <h2 id="profileTitle"></h2>
+            <button data-close class="close" aria-label="Close pilot"><i data-icon="close"></i></button>
+        </div>
+        <div id="portrait" aria-hidden="true"></div>
+        <button id="edit" class="soft"><i data-icon="edit"></i>Edit balloon</button>
+        <div class="score-edit">
+            <label for="score">Points</label>
+            <div class="row">
+                <button class="soft" data-delta="-1">−1</button>
+                <input id="score" type="number" min="0" max="99999" inputmode="numeric" step="1" required>
+                <button class="soft" data-delta="1">+1</button>
+                <button class="soft" data-delta="5">+5</button>
+            </div>
+        </div>
+        <button class="gold" id="apply"><i data-icon="tick"></i>Save points</button>
+    </dialog>
+
+    <dialog id="classroom" class="panel" aria-labelledby="classTitle">
+        <div class="heading">
+            <h2 id="classTitle">My class</h2>
+            <button data-close class="close" aria-label="Close class"><i data-icon="close"></i></button>
+        </div>
+        <p class="hint" id="storageNote"></p>
+        <div class="row" id="demoActions">
+            <button id="previewSize" class="soft">Preview 30</button>
+            <button id="start" class="gold">Start my class</button>
+        </div>
+        <ul id="list"></ul>
+        <div class="row" id="tools">
+            <button class="soft" id="reset">Reset points</button>
+            <button class="soft" id="backup">Export</button>
+            <button class="soft" id="restore">Import</button>
+        </div>
+        <input id="classFile" type="file" accept=".json,application/json" hidden>
+        <button id="add" class="gold"><i data-icon="plus"></i>Create balloon</button>
+    </dialog>
+
+    <dialog id="ambience" class="panel" aria-labelledby="soundTitle">
+        <div class="heading">
+            <h2 id="soundTitle">Ambience</h2>
+            <button data-close class="close" aria-label="Close ambience"><i data-icon="close"></i></button>
+        </div>
+        <div id="tracks">
+            <button class="soft" data-track="music"><i data-icon="music"></i>Cloud music</button>
+            <button class="soft" data-track="breeze"><i data-icon="wind"></i>Breeze & birds</button>
+            <button class="soft" data-track="rain"><i data-icon="rain"></i>Soft rain</button>
+        </div>
+        <label for="volume">Volume</label>
+        <input id="volume" type="range" min="0" max="100" value="35">
+        <label class="check"><input id="still" type="checkbox">Reduce motion</label>
+        <button class="gold" id="toggleAudio">Play</button>
+    </dialog>
+    <dialog id="confirm" class="panel" aria-labelledby="promptTitle">
+        <h2 id="promptTitle"></h2>
+        <p id="promptMessage"></p>
+        <div class="row">
+            <button data-close class="soft">Cancel</button>
+            <button class="gold" id="proceed">Continue</button>
+        </div>
+    </dialog>
+    <div role="alert" id="error" hidden></div>
+</body>
+</html>
