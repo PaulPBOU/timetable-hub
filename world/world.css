@@ -176,9 +176,10 @@ html.still #wanderers{display:none}
     color:white;text-shadow:0 2px 2px #0009;border:clamp(1px,1.15cqw,3px) solid var(--edge);
     border-radius:.48em;box-shadow:0 2px 5px #0005;letter-spacing:-.025em
 }
-.tag span{overflow:hidden;text-overflow:ellipsis}
-.tag.long{font-size:clamp(9px,12.4cqw,31px);padding:0 .36em;gap:.36em}
-.tag.longer{font-size:clamp(8px,10.2cqw,26px);padding:0 .28em;gap:.28em}
+/* Only the name gives up space. Its own container follows the gap between
+   rank and score, even while a balloon changes size or gains a digit. */
+.name-slot{width:calc(var(--name-em) * 1em);min-width:0;container-type:inline-size;text-align:center}
+.name-slot span{display:block;white-space:nowrap;font-weight:1000;font-size:calc(100cqw / var(--name-em));line-height:1.25;letter-spacing:-.035em}
 /* The class list and score controls use compact numbered medallions. */
 :is(.student,.pilot-info) .place{
     display:inline-grid;place-items:center;flex:none;width:1.44em;height:1.44em;border-radius:50%;
@@ -192,24 +193,22 @@ html.still #wanderers{display:none}
 :is(.student,.pilot-info) .place[data-rank="3"]{color:#50230c;background:linear-gradient(#ffddb5,#fc9e5a)}
 /* Balloon labels scale with their own canopy. Keep the rank quieter than the score. */
 .flight .tag{
-    top:1.5%;height:25cqw;max-width:102%;font-size:14cqw;line-height:1;
+    top:1.5%;height:25cqw;font-size:13.5cqw;line-height:1;pointer-events:auto;
+    max-width:calc(var(--tag-left) + var(--tag-right));
+    transform:translateX(clamp(calc(-1 * var(--tag-left)), -50%, calc(var(--tag-right) - 100%)));
     border:1.18cqw solid var(--edge);border-radius:6.5cqw;gap:0 2.5cqw;padding:0 3.4cqw;
     text-shadow:0 .055em .06em #000b;
-    box-shadow:inset 0 -1.5cqw #0006,0 1.6cqw 3.5cqw #0005;
-    grid-template-columns:auto minmax(0,1fr)
+    box-shadow:inset 0 -1.5cqw #0006,0 1.6cqw 3.5cqw #0005
 }
 .flight .place{
-    flex:none;grid-row:1/3;padding-right:2.45cqw;border-right:1cqw solid #ffffff4d;
+    flex:none;padding-right:2.45cqw;border-right:1cqw solid #ffffff4d;
     font-size:9.25cqw;color:#d5d5d7;font-style:normal;font-weight:900;line-height:1.36;letter-spacing:-.025em
 }
-.flight .tag span{font-size:13.5cqw;letter-spacing:-.035em;min-width:0}
-/* Let the star give up a little space before clipping a short name. */
-.flight .tag:not(.wide) span{flex:none;max-width:35cqw}
 .flight .score{
-    display:inline-flex;align-items:center;justify-content:center;gap:1.4cqw;
+    display:inline-flex;flex:none;align-items:center;justify-content:center;gap:1.4cqw;
     color:#ffdf42;letter-spacing:-.045em
 }
-.flight .score b{font-size:18.6cqw;font-weight:1000;font-variant-numeric:tabular-nums}
+.flight .score b{font-size:var(--points,18.6cqw);font-weight:1000;font-variant-numeric:tabular-nums}
 .flight.counting .score{color:#fff799;text-shadow:0 0 .45em #ffb808}
 .flight.counting .tag:after{
     content:attr(data-award);position:absolute;top:calc(100% + 3cqw);left:50%;transform:translateX(-50%);
@@ -222,23 +221,15 @@ html.still #wanderers{display:none}
     background:#ffe34d;transform-origin:left;transform:scaleX(var(--progress,0))
 }
 .flight.counting{z-index:2}
-.flight .score .star{min-width:7cqw;width:12.5cqw;height:12.5cqw;filter:drop-shadow(0 .5cqw .3cqw #783d0855)}
-.flight .tag.wide{column-gap:1.8cqw;padding-inline:2cqw}
-.flight .tag.wide span{font-size:12.35cqw}
-.flight .tag.long span{font-size:10.8cqw}
-.flight .tag.wide .score b{font-size:17.5cqw}
-/* Give the name and points their own lines when they cannot share one. */
-.flight .tag.longer{display:grid;height:max(28cqw,20px);grid-template-rows:1fr 1.2fr}
-.flight .tag.longer span{font-size:max(10.4cqw,8px)}
-.flight .tag.longer .score b{font-size:max(13cqw,9px)}
-.flight .tag.longer .star{width:9cqw;height:9cqw}
-@container (max-width:70px){
-    .flight .tag{height:max(26cqw,16px);padding:0 1.5cqw;column-gap:1.6cqw}
-    .flight .place{font-size:max(9.25cqw,5.8px);padding-right:1.5cqw}
-    .flight .tag span{font-size:13cqw}
-    .flight .score b{font-size:17cqw}
-    .flight .score .star{width:11cqw;height:11cqw}
+.flight .score .star{width:var(--star,12.5cqw);height:var(--star,12.5cqw);filter:drop-shadow(0 .5cqw .3cqw #783d0855)}
+.flight .tag:is(.wide,[data-digits="3"],[data-digits="4"],[data-digits="5"]){
+    column-gap:1.9cqw;padding-inline:2.2cqw;--star:10.2cqw;--points:15.9cqw;
 }
+.flight .tag.wide .place{font-size:8.25cqw;padding-right:1.85cqw}
+.flight .tag.wide .score{gap:1cqw}
+.flight .tag[data-digits="3"]{--points:14.9cqw}
+.flight .tag[data-digits="4"]{--points:13.7cqw;--star:9cqw}
+.flight .tag[data-digits="5"]{--points:12.5cqw;--star:8.5cqw}
 #model .tag:before,#model .tag:after{
     content:"";position:absolute;left:50%;top:100%;transform:translateX(-50%);
     border:solid transparent;border-width:.43em .44em 0;border-top-color:var(--edge)
@@ -422,7 +413,7 @@ input{accent-color:var(--sun);caret-color:var(--sun)}
 /* A nonmodal score pad stays next to the selected pilot. */
 #profile{
     position:fixed;inset:auto;margin:0;z-index:10;padding:0 9px 10px;
-    width:min(clamp(240px,17.5vw,330px),96vw);border:2px solid var(--text);border-radius:21px;
+    width:min(clamp(264px,19.5vw,350px),96vw);border:2px solid var(--text);border-radius:21px;
     color:white;background:var(--charcoal);
     box-shadow:0 2px 0 1px #0a0a0a,0 9px 26px #0006;
     font-size:clamp(16px,1.26vw,22px);max-height:calc(100dvh - 18px);overflow:auto
@@ -431,7 +422,7 @@ input{accent-color:var(--sun);caret-color:var(--sun)}
 #profile.gliding{transition:left 1.35s ease-in-out,top 1.35s ease-in-out}
 @keyframes open-pad{from{opacity:0;transform:scale(.96)}}
 .pilot-info{display:flex;align-items:center;gap:.3em;padding-left:.26em}
-#profileTitle{font-size:1.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#profileTitle{font-size:1.08em}
 #score{color:var(--sun);font-weight:1000;margin-right:auto;font-variant-numeric:tabular-nums}
 .pilot-info button{width:2em;height:2.5em;flex-shrink:0;color:var(--text)}
 .pilot-info button:hover{color:var(--sun)}
@@ -501,7 +492,7 @@ input{accent-color:var(--sun);caret-color:var(--sun)}
 #proceed.danger{background:#a52f39;border-color:#ff9c9c;color:white;box-shadow:0 3px #55131b;text-shadow:none}
 #list li{display:flex;align-items:center;gap:.5em;padding:.35em 0;border-bottom:1px solid var(--line)}
 #list .student{justify-content:flex-start;flex:1;overflow:hidden}
-.student span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#list .student canvas,#list .student b{flex:none}
 #list canvas{width:2.75em;height:2.75em;object-fit:contain}
 #list b{margin-left:auto;color:var(--sun);font-weight:1000}
 #list .soft,.remove{min-width:45px;min-height:45px;padding:.4em}

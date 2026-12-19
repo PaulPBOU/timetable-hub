@@ -124,13 +124,19 @@
     const sampleEdits = new Map();
     let returnClass = null;
     function examples(full=false) {
-        const names = 'Bea Finn Ivy Leo Ruby Pip Max Zara Ollie Tia Hugo Kit Isla Jay Maya Noah Skye Nova Ezra Lila Luca Remy Tess Ari Felix Una Milo Kai Cleo Sol'.split(' ');
-        const original = { Pip:4,Kit:2,Nova:1,Ari:0,Sol:3 };
-        const otherPilots = { Max:14,Tess:13 }; // Sol is the only sample rabbit.
+        const names = [
+            'Beatrice','Finnegan','Isabelle','Leonardo','Rosemary','Philippa','Nathaniel','Alexandra',
+            'Oliver-James','Tatiana','Harrison','Christopher','Annabelle','Jayden-Lee','Madeline',
+            'Nicholas','Scarlett','Anastasia','Zachariah','Lillian','Luciano','Benjamin','Theresa',
+            'Arianna','Frederick','Penelope','Matthias','Kaimana','Clementine','Maxamiliius'
+        ];
+        // Keep the five featured balloons and their designs stable when names change.
+        const original = {5:4,11:2,17:1,23:0,29:3};
+        const otherPilots = {6:14,22:13}; // Only the top sample pilot has the rabbit.
         return names.map((name,i) => ({
-            name,id:'example-'+i, points:(i+1)*2, pilot:original[name] ?? otherPilots[name] ?? (i*7+9)%16,
-            style:original[name] ?? (i*5+7)%16, scarf:0,paint:name in original || i<13 ? 0 : 1+i%8
-        })).filter(p => full || p.name in original).map(p => sampleEdits.get(p.id) ?? p);
+            name,id:'example-'+i, points:(i+1)*2, pilot:original[i] ?? otherPilots[i] ?? (i*7+9)%16,
+            style:original[i] ?? (i*5+7)%16, scarf:0,paint:i in original || i<13 ? 0 : 1+i%8
+        })).filter((p,i) => full || i in original).map(p => sampleEdits.get(p.id) ?? p);
     }
     let pilots = examples(), demo = true, selected = 'example-17';
     let saved;
@@ -187,10 +193,12 @@
     function position() {
         const sky = $('sky');
         const slots = skyLayout(sky.clientWidth, sky.clientHeight, pilots.map(displayed));
-        slots.forEach(({x,y,size},i) => {
+        slots.forEach(({x,y,size,labelLeft,labelRight},i) => {
             const node = flights.get(pilots[i].id);
             if (!node) return;
             Object.assign(node.style,{left:x+'px',top:y+'px',width:size+'px'});
+            node.style.setProperty('--tag-left',labelLeft+'cqw');
+            node.style.setProperty('--tag-right',labelRight+'cqw');
         });
         // Keep the buttons under the same finger for consecutive +5 taps.
         if (pad.open && !awards.has(activeId)) placePad(true);
@@ -328,6 +336,8 @@
             x:parseFloat(el.style.left), y:parseFloat(el.style.top), size:parseFloat(el.style.width)
         });
         const {x,y,size} = slot(balloon);
+        const tagLeft = size*parseFloat(balloon.style.getPropertyValue('--tag-left'))/100;
+        const tagRight = size*parseFloat(balloon.style.getPropertyValue('--tag-right'))/100;
         const clamp = (n,max) => Math.max(7,Math.min(max-7,n));
         // Prefer the nearest free space. In a full class keep the selected
         // balloon and its tag clear even if a neighbour must be covered.
@@ -341,7 +351,7 @@
             boxes.push({l:left,r:right,t:top,b:bottom,priority:10});
         }
         const options = [
-            [x+size/2+10,y-h/2], [x-size/2-10-w,y-h/2],
+            [x+tagRight+10,y-h/2], [x-tagLeft-10-w,y-h/2],
             [x-w/2,y+size*.81+10], [x-w/2,y-size*.81-h-10]
         ].map(([px,py]) => {
             const left = clamp(px,innerWidth-w), top = clamp(py,innerHeight-h);
@@ -395,7 +405,7 @@
         customPoints.value = '';
         showNumbers(false);
         flights.get(id).setAttribute('aria-expanded','true');
-        $('profileTitle').textContent = current.name;
+        Balloons.fitName($('profileTitle'),current.name);
         showPlace(pad.querySelector('.pilot-info'),standings.get(id));
         updatePad(current);
         pad.show();
@@ -772,7 +782,9 @@
                 profile(p.id);
             });
             showPlace(open,placeOf(p));
-            open.append(Balloons.sprite('pilot',p.pilot,p.scarf),element('span','',p.name),element('b','',p.points));
+            const name = element('div','');
+            Balloons.fitName(name,p.name);
+            open.append(Balloons.sprite('pilot',p.pilot,p.scarf),name,element('b','',p.points));
             row.append(open);
             for (const delta of [1,5]) {
                 const add = button('soft','+'+delta,() => {
@@ -1008,7 +1020,7 @@
             startCount(previous,award);
         } else render();
         if (pad.open) {
-            $('profileTitle').textContent = current.name;
+            Balloons.fitName($('profileTitle'),current.name);
             updatePad(current);
         }
         if ($('classroom').open) classroom();

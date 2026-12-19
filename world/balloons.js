@@ -32,7 +32,9 @@ window.Balloons = (() => {
         }
         await Promise.all(sheets.map(image => image.decode()));
     }
-    const ready = loadSheets();
+    const labelFont = '1000 100px Nunito';
+    const ready = Promise.all([loadSheets(),document.fonts.load(labelFont).catch(() => {})]);
+    const metrics = document.createElement('canvas').getContext('2d');
     const cache = new Map();
     // The basket centres are slightly right of the sprite centres due to the scarves.
     const centres = [188,496,805,1119,184,493,802,1110,187,493,800,1121,188,493,800,1118];
@@ -136,15 +138,29 @@ window.Balloons = (() => {
         return canvas;
     }
 
+    // Measure once per name, in ems, including the label's tracking. The
+    // name slot handles changing rank, score and balloon size in CSS.
+    function fitName(slot,name) {
+        const text = document.createElement('span');
+        text.dir = 'auto';
+        text.textContent = name;
+        slot.replaceChildren(text);
+        slot.classList.add('name-slot');
+        metrics.font = labelFont+', "Segoe UI", sans-serif';
+        const em = metrics.measureText(name).width/100 - .035*(Array.from(name).length-1) + .06;
+        slot.style.setProperty('--name-em',em.toFixed(3));
+        return em;
+    }
     function label(tag,entry) {
-        tag.querySelector('span').textContent = entry.name || 'Your pilot';
+        const slot = tag.querySelector('.name-slot');
+        const name = entry.name || 'Your pilot';
+        if (slot.textContent!==name) tag.classList.toggle('wide',fitName(slot,name)>2.65);
         const points = tag.querySelector('b');
-        const digits = points ? String(entry.points).length : 0;
-        const length = entry.name.length + digits;
-        tag.classList.toggle('wide',entry.name.length>4 || digits>2);
-        tag.classList.toggle('long',length>7 && length<=10);
-        tag.classList.toggle('longer',length>10 || digits>3);
-        if (points) points.textContent = entry.points;
+        if (points) {
+            points.textContent = entry.points;
+            const digits = String(entry.points).length;
+            if (tag.dataset.digits!==String(digits)) tag.dataset.digits = digits;
+        }
     }
 
     function canopy(entry) {
@@ -157,7 +173,7 @@ window.Balloons = (() => {
     function rig(entry, showPoints=true) {
         const wrap = document.createElement('div');
         wrap.className = 'rig';
-        wrap.innerHTML = '<div class="tag"><span dir="auto"></span></div>' +
+        wrap.innerHTML = '<div class="tag"><div class="name-slot"></div></div>' +
             '<div class="lift"><i class="line left"></i><i class="line right"></i></div>';
         const tag = wrap.firstChild;
         if (showPoints) tag.append(document.getElementById('balloon-score').content.cloneNode(true));
@@ -167,5 +183,5 @@ window.Balloons = (() => {
         wrap.lastChild.append(canopy(entry),window.Pilots ? Pilots.create(pilot,entry.pilot,!showPoints) : pilot);
         return wrap;
     }
-    return {ready, pilots, styles, colours, hues, swatches, rig, sprite, label, canopy};
+    return {ready, pilots, styles, colours, hues, swatches, rig, sprite, fitName, label, canopy};
 })();

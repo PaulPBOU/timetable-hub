@@ -72,11 +72,31 @@ window.skyLayout = (() => {
         }));
     }
 
+    // Let long labels borrow a little clear sky on either side. Check this
+    // once per layout, including the bobbing range of neighbouring balloons.
+    function labelRoom(slots,width) {
+        for (const a of slots) {
+            let left = a.x, right = width-a.x;
+            const top = a.y-.82*a.size, bottom = a.y-.50*a.size;
+            for (const b of slots) {
+                if (a===b || bottom<b.y-.82*b.size || top>b.y+.84*b.size) continue;
+                const distance = Math.abs(a.x-b.x);
+                // Two adjacent labels share the gap. Beside a canopy reserve its full radius.
+                const room = top<b.y-.50*b.size ? distance*a.size/(a.size+b.size) : distance-.5*b.size;
+                if (b.x<a.x) left = Math.min(left,room);
+                else right = Math.min(right,room);
+            }
+            const limit = space => Math.max(51,Math.min(59,100*space/a.size-2));
+            a.labelLeft = limit(left);
+            a.labelRight = limit(right);
+        }
+    }
     return function skyLayout(width,height,entries) {
         const count = entries.length;
         if (!count || width<1 || height<1) return [];
         if (!previous || width!==previous.width || height!==previous.height || count!==previous.count) {
             previous = {width,height,count,slots:scatter(width,height,count)};
+            labelRoom(previous.slots,width);
         }
         const result = [];
         entries.map((entry,i) => i).sort((a,b) => entries[b].points-entries[a].points)

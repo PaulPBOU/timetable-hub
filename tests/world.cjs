@@ -153,17 +153,17 @@ async function checkDirectFile(browser, root) {
         }
         async function checkDemo(size) {
             assert.equal(await pilots.count(), size);
-            await checkLeader('Sol', 'Nova');
+            await checkLeader('Maxamiliius', 'Anastasia');
             const rabbit = pilots.locator('canvas.rabbit');
             assert.equal(await rabbit.count(), 1, 'Only one sample pilot should be a rabbit');
-            assert.equal(await pilots.filter({ hasText: 'Sol' }).locator('canvas.rabbit').count(), 1);
+            assert.equal(await pilots.filter({ hasText: 'Maxamiliius' }).locator('canvas.rabbit').count(), 1);
             const stillFrame = await rabbit.evaluate(canvas => canvas.toDataURL());
             if (size === 30) {
-                await openScore(pilots.filter({ hasText: 'Bea' })); // Lowest pilot, near the bottom edge.
+                await openScore(pilots.filter({ hasText: 'Beatrice' })); // Lowest pilot, near the bottom edge.
                 await page.keyboard.press('Escape');
                 await profile.waitFor({ state: 'hidden' });
             }
-            const next = size === 5 ? 'Ari' : 'Cleo';
+            const next = size === 5 ? 'Arianna' : 'Clementine';
             const runnerUp = pilots.filter({ hasText: next });
             await openScore(runnerUp);
             const score = runnerUp.locator('.tag b');
@@ -186,17 +186,17 @@ async function checkDirectFile(browser, root) {
         await pilots.first().waitFor();
         await checkDemo(5);
         await preview(30);
-        await checkLeader('Ari', 'Ari');
+        await checkLeader('Arianna', 'Arianna');
         await page.reload();
         await pilots.nth(29).waitFor();
         await checkDemo(30);
         await preview(5);
         await preview(30);
-        assert.equal(await pilots.filter({ hasText: 'Cleo' }).locator('.tag b').textContent(), '63');
+        assert.equal(await pilots.filter({ hasText: 'Clementine' }).locator('.tag b').textContent(), '63');
         console.log('PASS: demo scores survive both preview sizes and the chosen size survives reload');
 
         await page.locator('#create').click();
-        await name.fill('Nova');
+        await name.fill('Anastasia');
         await page.locator('#choices button').nth(1).click();
         await page.locator('#styleTab').click();
         await page.locator('#choices button').nth(2).click();
@@ -206,7 +206,7 @@ async function checkDirectFile(browser, root) {
         assert.equal(await pilots.count(), 1, 'The first pilot should replace all demos');
         const score = pilots.locator('.tag b');
         await openScore(pilots);
-        assert.match(await page.locator('#profileTitle').textContent(), /Nova/);
+        assert.equal(await page.locator('#profileTitle').textContent(), 'Anastasia');
         assert.equal(await score.textContent(), '0');
         if (await adjust(-1).isEnabled()) await adjust(-1).tap();
         assert.equal(await score.textContent(), '0', 'Scores cannot go negative');
@@ -218,7 +218,7 @@ async function checkDirectFile(browser, root) {
 
         await page.reload();
         await pilots.tap();
-        assert.match(await page.locator('#profileTitle').textContent(), /Nova/);
+        assert.equal(await page.locator('#profileTitle').textContent(), 'Anastasia');
         assert.equal(await score.textContent(), '5', 'Points should persist even if reloaded before repositioning');
         await page.locator('#edit').tap();
         await page.locator('#keyboard').tap();
@@ -242,7 +242,7 @@ async function checkDirectFile(browser, root) {
         await page.keyboard.press('Escape');
         await preview(30);
         assert.ok(await page.locator('#create').isHidden(), 'Preview creation must not replace the saved class');
-        await openScore(pilots.filter({ hasText: 'Sol' }));
+        await openScore(pilots.filter({ hasText: 'Maxamiliius' }));
         await adjust(5).tap();
         await page.keyboard.press('Escape');
         await page.locator('#roster').tap();
