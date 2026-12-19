@@ -1,77 +1,86 @@
-// Positions are centres in the playable sky, excluding the buttons at its edges.
-window.skyLayout = function skyLayout(width, height, entries) {
-    const count = entries.length;
-    if (!count) return [];
+// One scattering of slots per class size and viewport. Scores choose who
+// occupies each altitude, so editing a score never shuffles the whole class.
+window.skyLayout = (() => {
+    const aspect = 1.62; // tag, canopy and basket
+    let previous;
 
-    const aspect = 1.62; // Nameplate, balloon, basket and idle motion.
-    const leadScale = 1.2;
-    if (count === 1) {
-        const size = Math.min(width, height / aspect) * 0.72;
-        return [{ x: width / 2, y: size * aspect / 2, size }];
-    }
-
-    // An odd number of lanes puts the leader over one lane, an even
-    // number over two. The wings can rise closer to the leader's height.
-    const wingInset = count <= 5 ? 0.47 : 0.4;
-    const middleInset = leadScale + 0.04;
-    let best;
-    for (let lanes = 1; lanes <= count; lanes++) {
-        const middle = lanes % 2 ? 1 : 2;
-        const wings = lanes - middle;
-        const sideRows = Math.ceil((count - 1) / lanes);
-        const middleRows = Math.ceil((count - 1 - wings) / lanes);
-        const widthUnits = lanes + (middle === 1 ? leadScale - 1 : 0);
-        const heightUnits = Math.max(
-            middleInset + middleRows + 0.14,
-            wingInset + sideRows + (count <= 5 ? 0.48 : 0.33)
-        );
-        const size = Math.min(width / (widthUnits * 1.1), height / (aspect * heightUnits));
-        if (!best || size > best.size) {
-            best = { lanes, wings, sideRows, middleRows, widthUnits, size };
+    // Intersect this altitude with the balloons above it. A basket needs
+    // less clearance than a canopy, so neighbours can tuck in below it.
+    function openings(slots,width,y,size,gap) {
+        let spaces = [[size*.51,width-size*.51]];
+        for (const other of slots) {
+            const dy = y-other.y;
+            if (dy >= (other.size+size)*.82) continue;
+            const basket = dy >= other.size*.52 + size*.81;
+            const clearance = (basket ? .31 : .5)*other.size + (.5+gap)*size;
+            const lo = other.x-clearance;
+            const hi = other.x+clearance;
+            const remaining = [];
+            for (const [left,right] of spaces) {
+                if (left < lo) remaining.push([left,Math.min(right,lo)]);
+                if (right > hi) remaining.push([Math.max(left,hi),right]);
+            }
+            spaces = remaining;
+            if (!spaces.length) break;
         }
+        return spaces;
     }
 
-    const { lanes, wings, sideRows, middleRows, widthUnits, size } = best;
-    const rigHeight = size * aspect;
-    const slots = [{ x: width / 2, y: rigHeight * leadScale / 2, size: size * leadScale }];
-    const pitch = Math.max(size * 1.05, Math.min(width / (widthUnits + 0.5), size * 1.8));
-    const offsets = [
-        [], [0.5], [0.3, 0.7], count <= 3 ? [0.66, 0.5, 0.92] : [0.18, 0.58, 0.41],
-        [0.06, 0.24, 0.72, 0.33], [0.95, 0.03, 0.48, 0.25, 0.79]
-    ];
-    // Distribute a partial row across the wings before using the shorter middle lanes.
-    const rows = Math.floor((count - 1) / lanes);
-    const extra = (count - 1) % lanes;
-    const middle = lanes - wings;
-    for (let col = 0; col < lanes; col++) {
-        const distance = col - (lanes - 1) / 2;
-        const central = Math.abs(distance) < 1;
-        const index = central ? col - wings / 2 : (distance < 0 ? col : col - middle);
-        const group = central ? middle : wings;
-        const extras = central ? Math.max(0, extra - wings) : Math.min(extra, wings);
-        const length = rows + Math.round((index + 1) * extras / group) - Math.round(index * extras / group);
-        if (!length) continue;
-
-        const middlePad = middle === 1 ? (leadScale - 1) * Math.sign(distance) / 2 : 0;
-        const x = width / 2 + (distance + middlePad) * pitch;
-        const inset = (central ? middleInset : wingInset) * rigHeight;
-        const maxRows = central ? middleRows : sideRows;
-        const free = height - inset - maxRows * rigHeight;
-        const step = rigHeight + free * 0.45 / maxRows;
-        const phase = offsets[lanes]?.[col] ?? (0.82 + col * 0.618034) % 1;
-        const stagger = height - inset - rigHeight - (maxRows - 1) * step;
-        const y = inset + rigHeight / 2 + phase * stagger + (maxRows - length) * step / 2;
-        for (let row = 0; row < length; row++) {
-            const drift = maxRows === 1 ? 0 : Math.sin(col * 4.1 + row * 2.4 + 1.3) * (pitch - size) * 0.35;
-            slots.push({ x: x + drift, y: y + row * step, size });
+    function scatter(width,height,count) {
+        // On narrow screens the crown tilts beside the name, below the tools.
+        const crown = size => Math.min(height*.2,width<=620 ? 54 : Math.min(60,Math.max(22,.22*size))+4);
+        if (count === 1) {
+            const size = Math.min(width*.74,height*.44);
+            return [{ x:width/2,y:crown(size)+size*aspect/2,size }];
         }
+        const sparse = count<15;
+        const cap = count<=3 ? .35 : count<=6 ? .305 : .28;
+        let size = Math.min(height*cap,width*.41,Math.sqrt(width*height/(count*aspect))*.8);
+        const controls = Math.min(height*.3,77,Math.max(58,width*.044+10));
+
+        // Try a few routes down through the open sky before sizing down.
+        // Small classes get extra separation and more variation in altitude.
+        for (let attempt=0;attempt<180;attempt++) {
+            if (attempt && attempt%10===0) size *= .957;
+            const lead = size*1.2;
+            const top = crown(lead)+lead*aspect/2;
+            const bottom = height-size*.83;
+            const first = Math.max(top+Math.max(.215*size,(bottom-top)/count*.65),controls+size*.82);
+            const slots = [{x:width/2,y:top,size:lead}];
+            if (first>bottom) continue;
+            const step = (bottom-first)/Math.max(1,count-2);
+            for (let rank=1;rank<count;rank++) {
+                const jitter = (Math.random()-.5)*(sparse ? .68 : .32);
+                const y = rank===count-1 ? bottom :
+                    first + step*(rank-1+(rank===1 ? Math.abs(jitter) : jitter));
+                const spaces = openings(slots,width,y,size,sparse ? .055 : .02);
+                if (!spaces.length) break;
+                // Prefer wide gaps without always choosing the exact middle.
+                const space = spaces.map(([a,b]) => ({a,b,weight:(b-a+size*.2)*(.6+Math.random())}))
+                    .sort((a,b) => b.weight-a.weight)[0];
+                const bias = sparse ? .1 + .8*Math.random() : Math.random()**2;
+                const f = Math.random()<.5 ? bias : 1-bias;
+                slots.push({x:space.a+(space.b-space.a)*f,y,size});
+            }
+            if (slots.length===count) return slots;
+        }
+        // An unusually narrow embedded view can always fit a single file.
+        const unit = (height-controls)/(count+.2);
+        size = Math.min(width*.8,unit/1.7);
+        return Array.from({length:count},(_,i) => ({
+            x:width/2,y:controls+unit*(i+(i ? .7 : .6)),size:i ? size : size*1.2
+        }));
     }
 
-    // Ties keep their insertion order. Return positions in the caller's order.
-    slots.sort((a, b) => a.y - b.y);
-    const ranked = entries.map((entry, index) => index)
-        .sort((a, b) => entries[b].points - entries[a].points);
-    const result = [];
-    ranked.forEach((index, rank) => { result[index] = slots[rank]; });
-    return result;
-};
+    return function skyLayout(width,height,entries) {
+        const count = entries.length;
+        if (!count || width<1 || height<1) return [];
+        if (!previous || width!==previous.width || height!==previous.height || count!==previous.count) {
+            previous = {width,height,count,slots:scatter(width,height,count)};
+        }
+        const result = [];
+        entries.map((entry,i) => i).sort((a,b) => entries[b].points-entries[a].points)
+            .forEach((index,rank) => {result[index] = previous.slots[rank];});
+        return result;
+    };
+})();

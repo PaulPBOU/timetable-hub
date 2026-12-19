@@ -1,10 +1,11 @@
-// Local soundscapes. The first play() must come from a tap or key press.
+// Local soundscapes and action sounds share a context, with independent volume.
 (() => {
     'use strict';
 
-    let context, master, scene, closeTimer;
+    let context, master, scene, effects, closeTimer;
     let generation = 0;
     let volume = 0.35;
+    let effectVolume = 0.4;
     const random = (a, b) => a + Math.random() * (b - a);
     const hz = note => 440 * 2 ** ((note - 69) / 12);
 
@@ -152,10 +153,6 @@
         }
         return {
             mode,
-            chime() {
-                [74, 78, 81].forEach((note, i) =>
-                    tone(ctx.currentTime + i * 0.15, hz(note), 0.032, 0.047, 2.6, keys));
-            },
             fade() {
                 clearInterval(timer);
                 const now = ctx.currentTime;
@@ -170,16 +167,56 @@
         if (master) master.gain.setTargetAtTime(volume, context.currentTime, 0.035);
     }
 
+    function audio() {
+        if (!context || context.state==='closed') {
+            const Audio = window.AudioContext || window.webkitAudioContext;
+            context = new Audio({latencyHint:'interactive'});
+            master = context.createGain();
+            master.gain.value = volume;
+            master.connect(context.destination);
+            effects = null;
+        }
+        return context;
+    }
+
+    function release() {
+        clearTimeout(closeTimer);
+        context?.close().catch(() => {});
+        context = master = effects = null;
+    }
+    // Remain ready for consecutive taps and delayed moves, then release the
+    // audio device in a quiet classroom. Playing ambience owns it until paused.
+    function idle() {
+        clearTimeout(closeTimer);
+        if (context && !scene) closeTimer = setTimeout(release,15000);
+    }
+    function setEffects(value) {
+        if (!Number.isFinite(value)) return;
+        effectVolume = Math.max(0,Math.min(value,1));
+        effects?.setVolume(effectVolume);
+    }
+    async function effect(name,progress=0) {
+        if (!effectVolume || document.hidden) return;
+        try {
+            const ctx = audio();
+            idle();
+            if (ctx.state!=='running') {
+                const tapped = performance.now();
+                await ctx.resume();
+                if (ctx!==context || performance.now()-tapped>300 || !effectVolume || document.hidden) return;
+            }
+            effects ??= createSkyEffects(ctx,effectVolume);
+            effects.play(name,progress);
+        } catch {
+            // Audio may be blocked on the board. All classroom actions still work.
+        }
+    }
+
     function pause() {
         generation++;
         scene?.fade();
         scene = null;
-        clearTimeout(closeTimer);
-        if (!context) return;
-        closeTimer = setTimeout(() => {
-            context.close().catch(() => {});
-            context = master = null;
-        }, 1000);
+        idle();
     }
 
     async function play(mode = 'music', value = volume) {
@@ -188,13 +225,7 @@
         clearTimeout(closeTimer);
         let timeout;
         try {
-            if (!context || context.state === 'closed') {
-                const Audio = window.AudioContext || window.webkitAudioContext;
-                context = new Audio({ latencyHint: 'playback' });
-                master = context.createGain();
-                master.gain.value = 0;
-                master.connect(context.destination);
-            }
+            audio();
             setVolume(value);
             if (context.state !== 'running') {
                 // Some browsers leave resume() pending when playback is blocked.
@@ -212,6 +243,7 @@
                 scene?.fade();
                 scene = soundscape(context, master, mode);
             }
+            clearTimeout(closeTimer);
             return true;
         } catch {
             if (request === generation) pause();
@@ -221,5 +253,12 @@
         }
     }
 
-    window.SkyAmbience = { play, pause, setVolume, chime: () => scene?.chime() };
+    document.addEventListener('visibilitychange',() => {
+        if (document.hidden) effects?.silence();
+    });
+    function shutdown() {
+        pause();
+        release();
+    }
+    window.SkyAmbience = {play,pause,setVolume,effect,setEffects,shutdown};
 })();

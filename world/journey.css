@@ -1,0 +1,68 @@
+/* The top of the original sky keeps the fine cirrus and the midnight stars.
+   All the larger clouds and the ground are independent moving layers. */
+#scenery{background:linear-gradient(#0069ee,#0896f9 24%,#20baff 55%,#73efff 78%,#e2f7ff 92%)}
+#scenery::before,.nightscape::before{
+    content:"";position:absolute;inset:0;background:url(art/landscape.webp) center/100% 100%;
+    mask-image:linear-gradient(#000,transparent 19%)
+}
+#scenery .nightscape{background:linear-gradient(#030a34,#061450 26%,#11268c 56%,#5140c7 77%,#5386e8 92%,#282f7c)}
+.nightscape::before{background-image:url(art/midnight.webp);mask-image:linear-gradient(#000 11%,transparent 45%)}
+#journey{position:absolute;inset:0;overflow:hidden;--view:max(100vw,125dvh)}
+/* Each track is two identical laps. Only the transform advances, so the
+   camera can glide at the display refresh rate without redrawing the map. */
+.route{
+    position:absolute;top:0;left:0;height:100%;width:calc(2 * var(--view) * var(--length));
+    /* Both laps must rasterise at the same pixel offset, even at odd widths. */
+    width:round(up,calc(2 * var(--view) * var(--length)),2px);
+    animation:travel var(--duration) linear infinite;will-change:transform
+}
+@keyframes travel{to{transform:translate3d(-50%,0,0)}}
+.lap{position:absolute;inset:0 50% 0 0}
+.lap + .lap{left:50%;right:0}
+.landmark,.landmark>*{position:absolute}
+.landmark::before,.landmark::after{
+    content:"";position:absolute;inset:0;background:var(--art) no-repeat;
+    background-size:100% var(--rows,100%);background-position:center var(--slice,0%)
+}
+.landmark::before{opacity:clamp(0,2 - var(--night)*2,1)}
+.landmark::after{opacity:clamp(0,var(--night)*2,1);filter:url(#moonlight)}
+.landmark.cloudbank{--art:url(art/clouds.webp);--rows:300%}
+.cloudbank::after{filter:url(#cloudlight)}
+.cloudbank.b{--slice:50%}
+.cloudbank.c{--slice:100%}
+.reverse{transform:scaleX(-1)}
+.isles{--art:url(art/isles.webp)}
+.mill{--art:url(art/mill.webp)}
+.harbour{--art:url(art/harbour.webp)}
+.village,.orchard{--art:url(art/pasture.webp);--rows:200%}
+.orchard{--slice:100%}
+.landmark>*{z-index:1;pointer-events:none}
+.landmark canvas{display:block;filter:blur(.035vmin)}
+.sails{
+    width:27.27%;height:48.46%;left:42.02%;top:14.35%;translate:-50% -50%;
+    filter:brightness(calc(1 - .53 * var(--night)));
+    animation:spin 17s linear infinite
+}
+.reverse .sails{animation-duration:21s}
+@keyframes spin{from{transform:rotate(25deg)}to{transform:rotate(385deg)}}
+.lit,.lantern{
+    transform:translate(-50%,-50%);aspect-ratio:1.12;
+    background:radial-gradient(closest-side,#fffee5 7%,#ffbd4d 14%,#ff873d88 25%,#ff761c26 51%,transparent);
+    opacity:var(--night)
+}
+.lantern{
+    width:23%;left:39.5%;top:52%;mix-blend-mode:screen;opacity:calc(.4 + var(--night)*.6);
+    background:radial-gradient(closest-side,#fff9cd 4%,#ffda60 11%,#ff9c2ec2 15%,#ffa2294f 43%,transparent);
+    animation:flicker 3.9s ease-in-out alternate infinite
+}
+@keyframes flicker{
+    0%,32%,60%,100%{scale:.95}14%,45%,88%{scale:1.08}
+}
+/* Preserve the current camera position, including when Reduce motion
+   is switched on part of the way through a lap. */
+html.still #journey .route{
+    animation:travel var(--duration) linear infinite paused!important
+}
+html.still #journey .sails{animation:spin 17s linear infinite paused!important}
+html.still #journey .reverse .sails{animation-duration:21s!important}
+

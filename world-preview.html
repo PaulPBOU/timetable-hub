@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <style>html:not([data-site-unlocked]) { display: none !important; }</style>
+    <script src="site-access.js"></script>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <meta name="theme-color" content="#222224">
+    <title>Class balloons · Journey preview</title>
+    <link rel="preload" as="image" href="world/art/clouds.webp">
+    <link rel="preload" as="image" href="world/art/canopies.webp">
+    <link rel="preload" as="image" href="world/art/gondolas.webp">
+    <link rel="stylesheet" href="world/world.css?v=10">
+    <link rel="stylesheet" href="world/journey.css">
+    <script defer src="world/layout.js"></script>
+    <script defer src="world/effects.js?v=8"></script>
+    <script defer src="world/ambience.js?v=8"></script>
+    <script defer src="world/rabbit.js?v=3"></script>
+    <script defer src="world/pilot-art.js"></script>
+    <script defer src="world/cheers.js"></script>
+    <script defer src="world/pilots.js"></script>
+    <script defer src="world/emblems.js?v=10"></script>
+    <script defer src="world/canopies.js?v=10"></script>
+    <script defer src="world/designer.js?v=10"></script>
+    <script defer src="world/balloons.js?v=10"></script>
+    <script defer src="world/world.js?v=10"></script>
+    <script defer src="world/sky.js"></script>
+    <script defer src="world/birds.js"></script>
+    <script defer src="world/journey.js"></script>
+</head>
+<body>
+    <svg width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true">
+        <defs>
+            <!-- One silhouette for both lighting states keeps every shoreline aligned. -->
+            <filter id="moonlight" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+                <feColorMatrix values=".21 .035 .04 0 0   -.085 .24 .19 0 .01   -.09 .18 .48 0 .06   0 0 0 1 0"/>
+            </filter>
+            <filter id="cloudlight" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+                <feComponentTransfer>
+                    <feFuncR type="gamma" amplitude=".35" exponent="5" offset=".02"/>
+                    <feFuncG type="gamma" amplitude=".44" exponent="4" offset=".08"/>
+                    <feFuncB type="gamma" amplitude=".53" exponent="3" offset=".27"/>
+                </feComponentTransfer>
+            </filter>
+            <linearGradient id="cloth" x1="0" y1="0" x2=".4" y2="1">
+                <stop stop-color="#fff6b2"/>
+                <stop offset=".6" stop-color="#fffbee"/>
+                <stop offset="1" stop-color="#ffd685"/>
+            </linearGradient>
+            <g id="sail" stroke-linejoin="round">
+                <path d="M52 0 207 0 199 49 Q137 39 52 14Z" fill="url(#cloth)" stroke="#984421" stroke-width="6"/>
+                <path d="M52 -17H204 M59 -17V16 M89 -17V23 M119 -17V30 M149 -17V38 M179 -17V43 M205 -17V33"
+                      stroke="#ad5916" stroke-width="5" fill="none"/>
+                <path d="M0 0H218" stroke="#602812" stroke-width="15"/>
+                <path d="M8 -3H215" stroke="#f5b34c" stroke-width="5"/>
+                <path d="M162 7H198L194 43 158 36Z" fill="#ed7141"/>
+            </g>
+        </defs>
+    </svg>
+    <template id="sails">
+        <svg class="sails" viewBox="-228 -228 456 456" aria-hidden="true">
+            <use href="#sail"/>
+            <use href="#sail" transform="rotate(90)"/>
+            <use href="#sail" transform="rotate(180)"/>
+            <use href="#sail" transform="rotate(270)"/>
+            <circle r="26" fill="#9d491d" stroke="#ffdb78" stroke-width="5"/>
+            <circle r="13" fill="#ffc641"/>
+        </svg>
+    </template>
+    <template id="balloon-score">
+        <strong class="score">
+            <svg class="star" viewBox="0 0 32 32" aria-hidden="true">
+                <path fill="#ffa819" stroke="#a5500a" stroke-linejoin="round" stroke-width="2.3" d="M16 1 20.4 10.4 31 12 23.2 19.4 25 30 16 24.9 6.9 30 8.8 19.4 1 12 11.6 10.4Z"/>
+                <path fill="#ffe645" d="m16 1 4.4 9.4L31 12 16 17 7 29 9 19.4 1 12 11.6 10.4Z"/>
+                <path fill="#fffad1" d="m16 3 1 11-12-1.5 8-1.1z"/>
+            </svg>
+            <b></b>
+        </strong>
+    </template>
+    <template id="crown">
+        <svg class="crown" viewBox="0 0 96 64" fill="none" aria-hidden="true">
+            <g stroke="#803a0c" stroke-width="3" stroke-linejoin="round">
+                <path fill="#ffbd19" d="M8 18 30 33 48 8 66 33 88 18 79 56H17Z"/>
+                <rect x="15" y="48" width="66" height="12" rx="5" fill="#f49a09"/>
+                <circle cx="8" cy="16" r="6" fill="#ffdb43"/>
+                <circle cx="48" cy="8" r="6" fill="#ffdb43"/>
+                <circle cx="88" cy="16" r="6" fill="#ffdb43"/>
+            </g>
+            <path d="M13 24 30 36 48 14 66 36 83 24 80 37Q48 27 16 37Z" fill="#fff17a"/>
+            <path d="M20 52H76" stroke="#fff486" stroke-width="4" stroke-linecap="round"/>
+            <path d="M48 23 58 35 48 46 38 35Z" fill="#ff4962" stroke="#ae400f" stroke-width="2"/>
+            <path d="M48 25 48 35 41 35Z" fill="#ffcbba"/>
+        </svg>
+    </template>
+    <main id="world">
+        <div class="scenery" id="scenery" aria-hidden="true">
+            <div class="nightscape"></div>
+            <div id="stars"></div>
+            <div id="sun"></div>
+            <div id="moon"></div>
+            <div id="journey">
+                <div class="route cirrus"></div>
+                <div class="route towers"></div>
+                <div class="route horizon"></div>
+                <div class="route islands"></div>
+                <div class="route foam"></div>
+                <div class="route foreground"></div>
+                <div class="route wisps"></div>
+            </div>
+            <div class="twilight"></div>
+            <canvas id="wildlife"></canvas>
+            <div id="wanderers"></div>
+        </div>
+        <section id="sky" aria-label="Class balloons"></section>
+        <div id="empty" hidden>
+            <h2>Ready for takeoff?</h2>
+            <button class="gold" id="firstPilot"><i data-icon="plus"></i>Create your first balloon</button>
+        </div>
+        <div class="hud class-tools">
+            <button id="roster" aria-label="My class"><i data-icon="people"></i></button>
+            <button id="create" aria-label="Create balloon"><i data-icon="plus"></i></button>
+        </div>
+        <div class="hud controls">
+            <button id="sound" aria-label="Play ambience" aria-pressed="false"><i data-icon="music"></i></button>
+            <button id="audioOptions" aria-label="Sound &amp; display"><i data-icon="sliders"></i></button>
+            <button id="fullscreen" aria-label="Enter full screen"><i data-icon="expand"></i></button>
+        </div>
+        <div role="status" id="toast" hidden></div>
+    </main>
+
+    <dialog id="studio" aria-labelledby="studioTitle">
+        <div class="designer">
+            <div id="preview">
+                <div id="model" aria-hidden="true"></div>
+                <div class="preview-tools">
+                    <button class="navy" id="shuffle"><i data-icon="dice"></i>Surprise me</button>
+                    <button class="navy" id="undoLook" aria-label="Undo last change" title="Undo last change" disabled><i data-icon="undo"></i></button>
+                </div>
+            </div>
+            <div class="options">
+                <div class="heading">
+                    <h2 id="studioTitle">Create your balloon</h2>
+                    <button class="close" aria-label="Close creator" data-close><i data-icon="close"></i></button>
+                </div>
+                <div class="name-input">
+                    <input id="pilotName" maxlength="16" placeholder="Your first name" aria-label="Pilot name" autocomplete="off" spellcheck="false" autocapitalize="words" enterkeyhint="done">
+                    <button id="keyboard" aria-label="Open on-screen keyboard"><i data-icon="keyboard"></i></button>
+                </div>
+                <div class="tabs" role="group" aria-label="Customise">
+                    <button id="pilotTab" aria-pressed="true"><i data-icon="pilot"></i>Pilot</button>
+                    <button id="buildTab" aria-pressed="false"><i data-icon="balloon"></i>Build balloon</button>
+                    <button id="styleTab" aria-pressed="false"><i data-icon="gallery"></i>Presets</button>
+                </div>
+                <div class="studio-panel" id="standard">
+                    <div class="choices" id="choices" role="group" aria-label="Choose a pilot"></div>
+                    <div class="palette">
+                        <h3 id="paintLabel">Scarf colour</h3>
+                        <div id="colours" role="group" aria-labelledby="paintLabel"></div>
+                    </div>
+                </div>
+                <div class="studio-panel" id="builder" hidden>
+                    <div class="parts" role="group" aria-label="Balloon details">
+                        <button data-part="shape"><i data-icon="shape"></i>Shape</button>
+                        <button data-part="pattern"><i data-icon="fabric"></i>Fabric</button>
+                        <button data-part="colours"><i class="swatch-pair"></i>Colours</button>
+                        <button data-part="logo"><i data-icon="star"></i>Logo</button>
+                        <button data-part="trim"><i data-icon="trim"></i>Trim</button>
+                    </div>
+                    <div class="choices" id="designChoices" role="group"></div>
+                    <div id="fabricColours" hidden>
+                        <div class="colour-heading">
+                            <h3 id="mainLabel">Main colour <span></span></h3>
+                            <button id="swapColours" aria-label="Swap colours"><i data-icon="swap"></i>Swap</button>
+                        </div>
+                        <div id="primary" class="fabric-palette" role="group" aria-labelledby="mainLabel"></div>
+                        <h3 id="accentLabel">Accent colour <span></span></h3>
+                        <div id="secondary" class="fabric-palette" role="group" aria-labelledby="accentLabel"></div>
+                    </div>
+                </div>
+                <div class="launch">
+                    <p class="hint" id="creatorHint"></p>
+                    <button id="launch" class="gold"><i data-icon="up"></i><span>Launch</span></button>
+                </div>
+            </div>
+        </div>
+    </dialog>
+
+    <dialog id="keys" class="panel" aria-labelledby="keyTitle">
+        <div class="heading"><h2 id="keyTitle">Pilot name</h2>
+            <button data-close class="close" aria-label="Close keyboard"><i data-icon="close"></i></button></div>
+        <input id="typed" aria-label="Name on keyboard" maxlength="16" autocomplete="off" inputmode="none">
+        <div id="keypad"></div>
+        <div class="row">
+            <button id="clearTyped" class="soft">Clear</button>
+            <button id="space" class="soft">Space</button>
+            <button id="done" class="gold"><i data-icon="tick"></i>Done</button>
+        </div>
+    </dialog>
+
+    <dialog id="profile" aria-labelledby="profileTitle">
+        <div class="pilot-info">
+            <h2 id="profileTitle"></h2>
+            <output id="score" aria-label="Points"></output>
+            <button id="edit" aria-label="Edit balloon" title="Edit balloon"><i data-icon="edit"></i></button>
+            <button id="dismiss" aria-label="Close points"><i data-icon="close"></i></button>
+        </div>
+        <div class="adjust">
+            <button data-delta="-1" aria-label="Subtract one point">−</button>
+            <button data-delta="1" aria-label="Add one point">+</button>
+            <button data-delta="5" aria-label="Add five points">+5</button>
+        </div>
+        <form id="pointForm" novalidate>
+            <div class="amount">
+                <input id="customPoints" type="text" inputmode="numeric" enterkeyhint="go" autocomplete="off"
+                       placeholder="Custom" aria-label="Custom points" aria-describedby="pointError">
+                <button type="button" id="numToggle" aria-label="Number pad" aria-controls="numberPad" aria-expanded="false">
+                    <i data-icon="keyboard"></i>
+                </button>
+            </div>
+            <button type="submit" id="addPoints" aria-label="Add custom points">Add</button>
+        </form>
+        <p id="pointError" role="alert" hidden></p>
+        <div id="numberPad" role="group" aria-label="Enter points" hidden></div>
+    </dialog>
+
+    <dialog id="classroom" class="panel" aria-labelledby="classTitle">
+        <div class="heading">
+            <h2 id="classTitle">My class</h2>
+            <button data-close class="close" aria-label="Close class"><i data-icon="close"></i></button>
+        </div>
+        <p class="hint" id="storageNote"></p>
+        <div id="syncRow" hidden>
+            <span id="syncNote" role="status"></span>
+            <button class="soft" id="retrySync" hidden>Retry</button>
+            <button class="soft" id="priorBackup" hidden>Export previous class</button>
+        </div>
+        <div class="row" id="demoActions">
+            <button id="previewSize" class="soft">Preview 30</button>
+            <button id="start" class="gold">Start my class</button>
+        </div>
+        <ul id="list"></ul>
+        <div class="row" id="tools">
+            <button class="soft" id="reset">Reset points</button>
+            <button class="soft" id="backup">Export</button>
+            <button class="soft" id="restore">Import</button>
+        </div>
+        <input id="classFile" type="file" accept=".json,application/json" hidden>
+        <button id="add" class="gold"><i data-icon="plus"></i>Create balloon</button>
+        <button id="clearClass" class="soft" hidden><i data-icon="trash"></i>Delete all balloons</button>
+    </dialog>
+
+    <dialog id="ambience" class="panel" aria-labelledby="soundTitle">
+        <div class="heading">
+            <h2 id="soundTitle">Sound &amp; display</h2>
+            <button data-close class="close" aria-label="Close settings"><i data-icon="close"></i></button>
+        </div>
+        <div class="row">
+            <label class="check"><input id="effectsOn" type="checkbox" checked>Sound effects</label>
+            <output for="effectsVolume" id="effectsLevel"></output>
+        </div>
+        <input id="effectsVolume" aria-label="Sound effects volume" type="range" min="0" max="100" value="40">
+        <div class="row">
+            <label for="volume">Ambience</label>
+            <output for="volume" id="musicLevel"></output>
+        </div>
+        <input id="volume" aria-label="Ambience volume" type="range" min="0" max="100" value="35">
+        <div id="tracks">
+            <button class="soft" data-track="music"><i data-icon="music"></i>Cloud music</button>
+            <button class="soft" data-track="breeze"><i data-icon="wind"></i>Breeze & birds</button>
+            <button class="soft" data-track="rain"><i data-icon="rain"></i>Soft rain</button>
+        </div>
+        <button class="gold" id="toggleAudio">Play ambience</button>
+        <div class="row" id="skyTime">
+            <span id="skyStatus">Daytime</span>
+            <button class="soft" id="switchSky">Skip to night</button>
+        </div>
+        <label class="check"><input id="still" type="checkbox">Reduce motion</label>
+    </dialog>
+    <dialog id="confirm" class="panel" aria-labelledby="promptTitle">
+        <h2 id="promptTitle"></h2>
+        <p id="promptMessage"></p>
+        <div class="row">
+            <button data-close class="soft">Cancel</button>
+            <button class="gold" id="proceed">Continue</button>
+        </div>
+    </dialog>
+    <div role="alert" id="error" hidden></div>
+</body>
+</html>
